@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Batik Nusantara - Kelompok 2</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    
+    </head>
+<body>
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            
+            <div class="main-card">
+                <div class="text-center mb-4">
+                    <h2>Klasifikasi Batik Nusantara</h2>
+                    <p class="subtitle">Presented by Kelompok 2</p>
+                </div>
+
+                <div class="preview-box" id="previewBox" onclick="document.getElementById('imageInput').click()">
+                    <img id="imagePreview" src="#" alt="Preview" style="display: none;">
+                    <div class="placeholder-text" id="placeholderText">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" fill="currentColor" class="bi bi-cloud-upload mb-3" viewBox="0 0 16 16">
+                            <path fill-rule="evenodd" d="M4.406 1.342A5.53 5.53 0 0 1 8 0c2.69 0 4.923 2 5.166 4.579C14.758 4.804 16 6.137 16 7.773 16 9.569 14.502 11 12.687 11H10a.5.5 0 0 1 0-1h2.688C13.979 10 15 8.988 15 7.773c0-1.216-1.02-2.228-2.313-2.228h-.5v-.5C12.188 2.825 10.328 1 8 1a4.53 4.53 0 0 0-2.941 1.1c-.757.652-1.153 1.438-1.153 2.055v.448l-.445.049C2.064 4.805 1 5.952 1 7.318 1 8.785 2.23 10 3.781 10H6a.5.5 0 0 1 0 1H3.781C1.708 11 0 9.366 0 7.318c0-1.763 1.266-3.223 2.942-3.593.143-.863.698-1.723 1.464-2.383z"/>
+                            <path fill-rule="evenodd" d="M7.646 4.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1-.708.708L8.5 5.707V14.5a.5.5 0 0 1-1 0V5.707L5.354 7.854a.5.5 0 1 1-.708-.708l3-3z"/>
+                        </svg>
+                        <br>
+                        <strong>Klik atau Tarik Gambar ke Sini</strong>
+                        <br>
+                        <small>Format: JPG, PNG</small>
+                    </div>
+                </div>
+
+                <form id="uploadForm">
+                    <input class="form-control d-none" type="file" id="imageInput" accept="image/*" required>
+                    
+                    <button type="submit" class="btn btn-primary btn-custom w-100" id="btnPredict">
+                        Mulai Analisis
+                    </button>
+                </form>
+
+                <div class="spinner-container d-none mt-4" id="loading">
+                    <div class="spinner-border" role="status" style="width: 3rem; height: 3rem;">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-2 fw-bold">Sedang Mengekstrak Fitur...</p>
+                </div>
+
+                <div class="result-container alert alert-light text-center shadow-sm" id="resultBox" style="display: none;">
+                    <span class="badge-custom">Hasil Deteksi</span>
+                    <h2 class="fw-bold" id="className">-</h2>
+                    <p class="text-muted small mt-2">Model: SVM (SIFT + Hough)</p>
+                </div>
+                
+                <div class="alert alert-danger mt-3 text-center" id="errorBox" style="display: none;">
+                    <strong id="errorMessage">Error!</strong>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const imageInput = document.getElementById('imageInput');
+    const imagePreview = document.getElementById('imagePreview');
+    const placeholderText = document.getElementById('placeholderText');
+    const uploadForm = document.getElementById('uploadForm');
+    const resultBox = document.getElementById('resultBox');
+    const errorBox = document.getElementById('errorBox');
+    const className = document.getElementById('className');
+    const loading = document.getElementById('loading');
+    const btnPredict = document.getElementById('btnPredict');
+
+    // 1. Logic Preview Gambar
+    imageInput.addEventListener('change', function() {
+        const file = this.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                imagePreview.src = e.target.result;
+                imagePreview.style.display = 'block';
+                placeholderText.style.display = 'none'; // Sembunyikan teks placeholder
+                
+                // Reset hasil sebelumnya
+                resultBox.style.display = 'none';
+                errorBox.style.display = 'none';
+            }
+            reader.readAsDataURL(file);
+        }
+    });
+
+    // 2. Logic Drag & Drop
+    const previewBox = document.getElementById('previewBox');
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+        previewBox.addEventListener(eventName, preventDefaults, false);
+    });
+
+    function preventDefaults(e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
+
+    previewBox.addEventListener('drop', handleDrop, false);
+
+    function handleDrop(e) {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        imageInput.files = files; // Set input file dengan file yang didrop
+        imageInput.dispatchEvent(new Event('change')); // Trigger event change manual
+    }
+
+    // 3. Logic Submit ke Backend
+    uploadForm.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const file = imageInput.files[0];
+        if (!file) {
+            alert("Silakan pilih gambar terlebih dahulu!");
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('file', file);
+
+        // UI Updates saat loading
+        loading.classList.remove('d-none');
+        btnPredict.classList.add('d-none'); // Sembunyikan tombol
+        resultBox.style.display = 'none';
+        errorBox.style.display = 'none';
+
+        try {
+            const response = await fetch('/predict', {
+                method: 'POST',
+                body: formData
+            });
+
+            const data = await response.json();
+            
+            if (response.ok) {
+                className.innerText = data.prediction;
+                resultBox.style.display = 'block';
+            } else {
+                document.getElementById('errorMessage').innerText = data.error;
+                errorBox.style.display = 'block';
+            }
+        } catch (error) {
+            document.getElementById('errorMessage').innerText = "Gagal terhubung ke server.";
+            errorBox.style.display = 'block';
+        } finally {
+            loading.classList.add('d-none');
+            btnPredict.classList.remove('d-none');
+        }
+    });
+</script>
+
+</body>
+</html>

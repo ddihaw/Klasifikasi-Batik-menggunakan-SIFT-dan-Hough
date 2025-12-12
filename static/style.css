@@ -1,0 +1,163 @@
+/* --- Global Styles --- */
+:root {
+    --primary-color: #2c3e50; /* Dark Blue Batik */
+    --accent-color: #d4a017;  /* Gold Batik Accent */
+    --bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    --glass-bg: rgba(255, 255, 255, 0.9);
+    --glass-border: 1px solid rgba(255, 255, 255, 0.5);
+    --shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+}
+
+body {
+    background: var(--bg-gradient);
+    font-family: 'Poppins', 'Segoe UI', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #333;
+}
+
+/* --- Main Card (Glassmorphism) --- */
+.main-card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-radius: 20px;
+    border: var(--glass-border);
+    box-shadow: var(--shadow);
+    padding: 40px;
+    transition: transform 0.3s ease;
+}
+
+.main-card:hover {
+    transform: translateY(-5px);
+}
+
+/* --- Typography --- */
+h2 {
+    color: var(--primary-color);
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.subtitle {
+    color: #6c757d;
+    font-size: 0.9rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+/* --- Preview Box --- */
+.preview-box {
+    width: 100%;
+    height: 350px;
+    border: 3px dashed #cbd5e0;
+    border-radius: 15px;
+    background-color: #f8fafc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    margin-bottom: 25px;
+}
+
+.preview-box:hover {
+    border-color: var(--primary-color);
+    background-color: #eef2f7;
+}
+
+.preview-box img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+.placeholder-text {
+    text-align: center;
+    color: #a0aec0;
+    transition: color 0.3s;
+}
+
+.preview-box:hover .placeholder-text {
+    color: var(--primary-color);
+}
+
+/* --- Buttons --- */
+.btn-custom {
+    background: var(--primary-color);
+    border: none;
+    border-radius: 50px;
+    padding: 12px 30px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(44, 62, 80, 0.3);
+}
+
+.btn-custom:hover {
+    background: #1a252f;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(44, 62, 80, 0.4);
+}
+
+.btn-custom:disabled {
+    background: #95a5a6;
+    transform: none;
+}
+
+/* --- Input File Custom --- */
+.form-control {
+    border-radius: 10px;
+    border: 1px solid #ced4da;
+    padding: 10px;
+}
+
+.form-control:focus {
+    box-shadow: 0 0 0 3px rgba(44, 62, 80, 0.2);
+    border-color: var(--primary-color);
+}
+
+/* --- Result Section --- */
+.result-container {
+    margin-top: 30px;
+    border-radius: 15px;
+    overflow: hidden;
+    animation: fadeIn 0.5s ease-in-out;
+}
+
+#className {
+    font-size: 2rem;
+    color: var(--primary-color);
+    text-transform: capitalize;
+    margin-top: 10px;
+}
+
+.badge-custom {
+    background-color: var(--accent-color);
+    color: white;
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    font-weight: bold;
+}
+
+/* --- Animations --- */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.spinner-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary-color);
+}
